@@ -4,6 +4,7 @@ use common::{TempRepo, stderr_str, stdout_str};
 use serde_json::Value;
 use std::fs::{self, File};
 use std::io::{BufWriter, Seek, SeekFrom, Write};
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 fn write_log(repo: &TempRepo, rows: &[&str]) {
     let path = repo.runs_log();
@@ -23,6 +24,12 @@ fn row(id: &str, preview: &str) -> String {
         "duration_ms": 1,
     })
     .to_string()
+}
+
+fn utc_now_rfc3339() -> String {
+    OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .expect("Rfc3339 formats valid UTC timestamps")
 }
 
 #[test]
@@ -174,7 +181,7 @@ fn quota_window_budget() {
         "{}",
         serde_json::json!({
             "execution_id": "recent",
-            "timestamp": chrono::Utc::now().to_rfc3339(),
+            "timestamp": utc_now_rfc3339(),
             "tool": "capture"
         })
     )

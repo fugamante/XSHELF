@@ -114,7 +114,7 @@ fn blocks_symlink_write() {
     let base = std::env::temp_dir().join(format!(
         "cx-policy-test-{}-{}",
         std::process::id(),
-        chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0)
+        time::OffsetDateTime::now_utc().unix_timestamp_nanos()
     ));
     let repo = base.join("repo");
     let outside = base.join("outside");

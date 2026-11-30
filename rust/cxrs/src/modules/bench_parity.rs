@@ -1,10 +1,10 @@
-use chrono::Utc;
 use std::env;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
+use time::OffsetDateTime;
 
 use crate::bench_parity_mocks::{setup_parity_mocks, with_parity_env};
 use crate::bench_parity_support::{
@@ -76,7 +76,7 @@ pub fn cmd_bench(app_name: &str, runs: usize, command: &[String]) -> i32 {
             .map(|p| if p.exists() { file_len(p) } else { 0 })
             .unwrap_or(0);
         let started = Instant::now();
-        let started_epoch = Utc::now().timestamp();
+        let started_epoch = OffsetDateTime::now_utc().unix_timestamp();
         let code = match run_command_for_bench(command, disable_cx_log, passthru) {
             Ok(c) => c,
             Err(e) => {
@@ -84,7 +84,7 @@ pub fn cmd_bench(app_name: &str, runs: usize, command: &[String]) -> i32 {
                 return 1;
             }
         };
-        let ended_epoch = Utc::now().timestamp();
+        let ended_epoch = OffsetDateTime::now_utc().unix_timestamp();
         stats.durations.push(started.elapsed().as_millis() as u64);
         if code != 0 {
             stats.failures += 1;

@@ -1,4 +1,5 @@
 use serde_json::Value;
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 use crate::config::cli_app_name;
 
@@ -7,9 +8,9 @@ use crate::paths::resolve_log_file;
 use crate::types::RunEntry;
 
 pub fn parse_ts_epoch(ts: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(ts)
+    OffsetDateTime::parse(ts, &Rfc3339)
         .ok()
-        .map(|dt| dt.timestamp())
+        .map(|dt| dt.unix_timestamp())
 }
 
 pub(super) fn env_u64(name: &str, default: u64) -> u64 {
