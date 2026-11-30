@@ -3,19 +3,29 @@
 `VERSION` is intentionally machine-readable and current-only.
 
 Current:
-- `2026.10.10` (security maintenance candidate; not tagged or published)
-
-Selected candidate:
-
-| Candidate tag | Date | Status | Summary |
-|---|---|---|---|
-| `v2026.10.10` | 2026-10-10 | Validation pending; no tag or public assets. | Merged security and reliability changes since the October 7 release. |
-
-The planned release URL `https://github.com/fugamante/XSHELF/releases/tag/v2026.10.10`
-is a future reference, not publication evidence. Its source, native packages,
-signing, notarization, and public bytes need separate verification.
+- `2026.10.10` (published security-maintenance release; annotated tag
+  `v2026.10.10` resolves to
+  `2d44a8056982c62abce2889fb7902c98ffdaae0d`)
 
 Current published release:
+
+| Release tag | Date | Status | Summary |
+|---|---|---|---|
+| `v2026.10.10` | 2026-10-25 | Published; signed/notarized ARM and Intel archives with verified anonymous public bytes. Production Homebrew delivery remains pending separate qualification and tap authority. | Consolidated security, reliability, telemetry, deadline-free release policy, TLS, and Tokio repairs. |
+
+GitHub published the immutable release at `2026-10-25T04:17:08Z`:
+https://github.com/fugamante/XSHELF/releases/tag/v2026.10.10. Its five assets
+are the two signed/notarized archives, `SHA256SUMS`, and one sanitized Apple
+notarization receipt per archive. All anonymous public downloads matched the
+sealed inventory, and both native signed-archive lifecycle gates passed.
+
+Published assets:
+
+- `xshelf-2026.10.10-aarch64-apple-darwin.tar.gz`: `2a621c9dd3fc932ac380657f0153888c2c8a977a164726c1e0903bcede6e8e5b`
+- `xshelf-2026.10.10-x86_64-apple-darwin.tar.gz`: `66999b0eac363095b029c76c712eba5737f2f79355133e56493dcff4896cf66c`
+- Immutable packaged source: `2d44a8056982c62abce2889fb7902c98ffdaae0d`.
+
+Previous published release:
 
 | Release tag | Date | Status | Summary |
 |---|---|---|---|
@@ -47,6 +57,7 @@ Historical tagged versions:
 | `v2026.02.21-20260225T151634Z` | 2026-02-25 | Snapshot milestone: manuals/docs layout and migration hooks. |
 
 Release links:
+- https://github.com/fugamante/XSHELF/releases/tag/v2026.10.10
 - https://github.com/fugamante/XSHELF/releases/tag/v2026.10.07
 - https://github.com/fugamante/XSHELF/releases/tag/v2026.08.29
 - https://github.com/fugamante/XSHELF/releases/tag/v2026.08.25
