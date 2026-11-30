@@ -1,6 +1,6 @@
-use chrono::Utc;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 use crate::logs::load_values_where;
 use crate::paths::resolve_log_file;
@@ -10,9 +10,9 @@ fn parse_ts_epoch(v: &Value) -> Option<i64> {
         .get("timestamp")
         .and_then(Value::as_str)
         .or_else(|| v.get("ts").and_then(Value::as_str))?;
-    chrono::DateTime::parse_from_rfc3339(ts)
+    OffsetDateTime::parse(ts, &Rfc3339)
         .ok()
-        .map(|dt| dt.timestamp())
+        .map(|dt| dt.unix_timestamp())
 }
 
 pub(super) fn read_window_rows(days: usize) -> Result<(std::path::PathBuf, Vec<Value>), String> {
@@ -22,7 +22,7 @@ pub(super) fn read_window_rows(days: usize) -> Result<(std::path::PathBuf, Vec<V
     if !log_file.exists() {
         return Ok((log_file, Vec::new()));
     }
-    let now = Utc::now().timestamp();
+    let now = OffsetDateTime::now_utc().unix_timestamp();
     let cutoff = now - (days as i64 * 86_400);
     let rows = load_values_where(&log_file, 10_000, |row| {
         parse_ts_epoch(row).is_some_and(|t| t >= cutoff)
@@ -84,7 +84,10 @@ pub(super) fn daily_burn(rows: &[Value]) -> Vec<Value> {
         let Some(ts) = parse_ts_epoch(row) else {
             continue;
         };
-        let Some(day) = chrono::DateTime::from_timestamp(ts, 0).map(|dt| dt.date_naive()) else {
+        let Some(day) = OffsetDateTime::from_unix_timestamp(ts)
+            .ok()
+            .map(|dt| dt.date())
+        else {
             continue;
         };
         let eff = row

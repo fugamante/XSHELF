@@ -1,4 +1,3 @@
-use chrono::Utc;
 #[cfg(unix)]
 use std::fs::File;
 #[cfg(unix)]
@@ -101,7 +100,7 @@ fn make_quarantine_id(tool: &str) -> String {
         .collect();
     format!(
         "{}_{}_{}",
-        Utc::now().format("%Y%m%dT%H%M%SZ"),
+        crate::execmeta::utc_now_compact(),
         safe_tool,
         std::process::id()
     )

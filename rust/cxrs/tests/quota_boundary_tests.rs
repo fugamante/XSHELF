@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::Path;
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 const OUTSIDE_NOTE: &str = "SYNTHETIC_OUTSIDE_CATALOG_NOTE";
 const MAX_JSON_BYTES: usize = 4 * 1024 * 1024;
@@ -12,7 +13,7 @@ const MAX_JSON_BYTES: usize = 4 * 1024 * 1024;
 fn catalog_value(note: &str) -> Value {
     json!({
         "version": 1,
-        "updated_at": chrono::Utc::now().to_rfc3339(),
+        "updated_at": utc_now_rfc3339(),
         "sources": [],
         "notes": note,
         "entries": [{
@@ -23,6 +24,12 @@ fn catalog_value(note: &str) -> Value {
             "source_url": "https://example.invalid/quota"
         }]
     })
+}
+
+fn utc_now_rfc3339() -> String {
+    OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .expect("Rfc3339 formats valid UTC timestamps")
 }
 
 fn write_catalog(path: &Path, value: &Value) {
