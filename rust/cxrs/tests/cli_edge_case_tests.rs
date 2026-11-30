@@ -4,6 +4,13 @@ use common::*;
 use serde_json::Value;
 use std::fs;
 use std::process::{Command, Output};
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
+
+fn utc_now_rfc3339() -> String {
+    OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .expect("Rfc3339 formats valid UTC timestamps")
+}
 
 #[test]
 fn command_parsing_and_file_io_edge_cases() {
@@ -517,7 +524,7 @@ fn quota_json_reports_projection_and_top_commands() {
     let repo = TempRepo::new("cxrs-it");
     let log = repo.runs_log();
     fs::create_dir_all(log.parent().expect("log parent")).expect("mkdir logs");
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = utc_now_rfc3339();
     let rows = vec![
         serde_json::json!({
             "execution_id":"q1","timestamp":now,"command":"cxdiffsum_staged","tool":"cxdiffsum_staged",
@@ -525,7 +532,7 @@ fn quota_json_reports_projection_and_top_commands() {
             "duration_ms":2200,"input_tokens":2000,"cached_input_tokens":500,"effective_input_tokens":1500,"output_tokens":120
         }),
         serde_json::json!({
-            "execution_id":"q2","timestamp":chrono::Utc::now().to_rfc3339(),"command":"cxcommitmsg","tool":"cxcommitmsg",
+            "execution_id":"q2","timestamp":utc_now_rfc3339(),"command":"cxcommitmsg","tool":"cxcommitmsg",
             "backend_used":"primary","capture_provider":"native","execution_mode":"lean",
             "duration_ms":1800,"input_tokens":900,"cached_input_tokens":100,"effective_input_tokens":800,"output_tokens":80
         }),
@@ -555,7 +562,7 @@ fn quota_probe_reports_configured_total_remaining() {
     let repo = TempRepo::new("cxrs-it");
     let log = repo.runs_log();
     fs::create_dir_all(log.parent().expect("log parent")).expect("mkdir logs");
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = utc_now_rfc3339();
     let rows = vec![serde_json::json!({
         "execution_id":"qp1","timestamp":now,"command":"cxo","tool":"cxo",
         "backend_used":"primary","capture_provider":"native","execution_mode":"lean",
@@ -605,7 +612,7 @@ fn quota_guard_check_reports_warning_and_options() {
     let repo = TempRepo::new("cxrs-it");
     let log = repo.runs_log();
     fs::create_dir_all(log.parent().expect("log parent")).expect("mkdir logs");
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = utc_now_rfc3339();
     let rows = vec![serde_json::json!({
         "execution_id":"qg1","timestamp":now,"command":"cxo","tool":"cxo",
         "backend_used":"primary","capture_provider":"native","execution_mode":"lean",
@@ -654,7 +661,7 @@ fn quota_set_unset_updates_probe_totals() {
     let repo = TempRepo::new("cxrs-it");
     let log = repo.runs_log();
     fs::create_dir_all(log.parent().expect("log parent")).expect("mkdir logs");
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = utc_now_rfc3339();
     let row = serde_json::json!({
         "execution_id":"qs1","timestamp":now,"command":"cxo","tool":"cxo",
         "backend_used":"primary","capture_provider":"native","execution_mode":"lean",
@@ -723,7 +730,7 @@ fn quota_probe_uses_catalog_without_state_total() {
     let repo = TempRepo::new("cxrs-it");
     let log = repo.runs_log();
     fs::create_dir_all(log.parent().expect("log parent")).expect("mkdir logs");
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = utc_now_rfc3339();
     let row = serde_json::json!({
         "execution_id":"qc1","timestamp":now,"command":"cxo","tool":"cxo",
         "backend_used":"primary","capture_provider":"native","execution_mode":"lean",
@@ -802,7 +809,7 @@ fn prompt_stats_json_reports_filter_savings() {
     let repo = TempRepo::new("cxrs-it");
     let log = repo.runs_log();
     fs::create_dir_all(log.parent().expect("log parent")).expect("mkdir logs");
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = utc_now_rfc3339();
     let rows = vec![
         serde_json::json!({
             "execution_id":"ps1","timestamp":now,"command":"cxo","tool":"cxo",
@@ -811,7 +818,7 @@ fn prompt_stats_json_reports_filter_savings() {
             "prompt_len_raw":120,"prompt_len_filtered":90,"prompt_filter_applied":true
         }),
         serde_json::json!({
-            "execution_id":"ps2","timestamp":chrono::Utc::now().to_rfc3339(),"command":"cxcommitmsg","tool":"cxcommitmsg",
+            "execution_id":"ps2","timestamp":utc_now_rfc3339(),"command":"cxcommitmsg","tool":"cxcommitmsg",
             "backend_used":"primary","capture_provider":"native","execution_mode":"lean",
             "duration_ms":210,"schema_enforced":true,"schema_valid":true,
             "prompt_len_raw":80,"prompt_len_filtered":80,"prompt_filter_applied":false

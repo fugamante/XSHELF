@@ -221,7 +221,7 @@ impl PrivateFile {
             let suffix = if backup {
                 format!(
                     ".bak.{}.{}.{}",
-                    chrono::Utc::now().format("%Y%m%dT%H%M%SZ"),
+                    crate::execmeta::utc_now_compact(),
                     std::process::id(),
                     id
                 )

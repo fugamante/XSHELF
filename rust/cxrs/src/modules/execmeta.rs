@@ -1,6 +1,6 @@
-use chrono::Utc;
 use std::fs;
 use std::process::Command;
+use time::{OffsetDateTime, macros::format_description};
 
 use crate::paths::source_root;
 use crate::process::run_command_output_with_timeout;
@@ -41,7 +41,7 @@ pub fn toolchain_version_string(app_version: &str) -> String {
 pub fn make_execution_id(tool: &str) -> String {
     format!(
         "{}_{}_{}",
-        Utc::now().format("%Y%m%dT%H%M%SZ"),
+        utc_now_compact(),
         tool.replace(
             |c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '-',
             "_"
@@ -51,7 +51,19 @@ pub fn make_execution_id(tool: &str) -> String {
 }
 
 pub fn utc_now_iso() -> String {
-    Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string()
+    OffsetDateTime::now_utc()
+        .format(&format_description!(
+            "[year]-[month]-[day]T[hour]:[minute]:[second]Z"
+        ))
+        .expect("UTC format accepts valid timestamps")
+}
+
+pub fn utc_now_compact() -> String {
+    OffsetDateTime::now_utc()
+        .format(&format_description!(
+            "[year][month][day]T[hour][minute][second]Z"
+        ))
+        .expect("compact format accepts UTC timestamps")
 }
 
 pub fn is_schema_tool(tool: &str) -> bool {
@@ -75,4 +87,23 @@ pub fn is_schema_tool(tool: &str) -> bool {
             | "next"
             | "fix-run"
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{utc_now_compact, utc_now_iso};
+    use time::{OffsetDateTime, format_description::well_known::Rfc3339};
+
+    #[test]
+    fn utc_timestamp_shapes() {
+        let iso = utc_now_iso();
+        assert_eq!(iso.len(), 20);
+        assert!(iso.ends_with('Z'));
+        assert!(OffsetDateTime::parse(&iso, &Rfc3339).is_ok());
+
+        let compact = utc_now_compact();
+        assert_eq!(compact.len(), 16);
+        assert!(compact.ends_with('Z'));
+        assert_eq!(&compact[8..9], "T");
+    }
 }

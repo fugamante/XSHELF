@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use time::OffsetDateTime;
 
 use crate::analytics::parse_ts_epoch;
 use crate::diagnostics::{has_required_log_fields, last_appended_json_value};
@@ -224,7 +225,7 @@ fn safe_temp_parent() -> Result<PathBuf, String> {
 pub fn setup_temp_repo() -> Result<PathBuf, String> {
     use std::os::unix::fs::DirBuilderExt;
 
-    let ts = chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0);
+    let ts = OffsetDateTime::now_utc().unix_timestamp_nanos();
     let temp_repo = safe_temp_parent()?.join(format!("cxparity-{}-{}", std::process::id(), ts));
     // Create the parity root privately in one step; chmod after creation
     // leaves a window for another local user to open copied schema files.

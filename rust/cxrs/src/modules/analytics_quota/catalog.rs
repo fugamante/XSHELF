@@ -1,6 +1,6 @@
-use chrono::Utc;
 use serde_json::{Value, json};
 use std::path::PathBuf;
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 use crate::paths::resolve_quota_catalog_file;
 use crate::state::{
@@ -12,7 +12,9 @@ pub(super) fn quota_catalog_path() -> Option<PathBuf> {
 }
 
 fn embedded_quota_catalog() -> Value {
-    let now = Utc::now().to_rfc3339();
+    let now = OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .expect("Rfc3339 formats valid UTC timestamps");
     json!({
         "version": 1,
         "updated_at": now,
@@ -77,13 +79,12 @@ fn catalog_auto_config_from_state() -> CatalogAutoConfig {
 
 fn catalog_age_hours(catalog: &Value) -> Option<u64> {
     let ts = catalog.get("updated_at")?.as_str()?;
-    let dt = chrono::DateTime::parse_from_rfc3339(ts).ok()?;
-    let now = Utc::now();
-    let age = now.signed_duration_since(dt.with_timezone(&Utc));
-    if age.num_hours() < 0 {
+    let dt = OffsetDateTime::parse(ts, &Rfc3339).ok()?;
+    let age_hours = (OffsetDateTime::now_utc() - dt).whole_hours();
+    if age_hours < 0 {
         Some(0)
     } else {
-        Some(age.num_hours() as u64)
+        Some(age_hours as u64)
     }
 }
 
